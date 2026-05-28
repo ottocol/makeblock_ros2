@@ -4,9 +4,9 @@
 // =========================================================
 // 1. CONFIGURACIÓN DEL HARDWARE
 // =========================================================
-
-MeEncoderOnBoard Encoder_1(SLOT1);
-MeEncoderOnBoard Encoder_2(SLOT2);
+//SLOT1: derecho desde la perspectiva del robot
+MeEncoderOnBoard MotorDer(SLOT1);
+MeEncoderOnBoard MotorIzq(SLOT2);
 
 MeGyro gyro_0(0, 0x69);
 
@@ -36,19 +36,19 @@ byte indiceBuffer = 0;
 // 4. INTERRUPCIONES DE ENCODER
 // =========================================================
 
-void isr_process_encoder1(void) {
-  if (digitalRead(Encoder_1.getPortB()) == 0) {
-    Encoder_1.pulsePosPlus();
+void isr_process_encoderDer(void) {
+  if (digitalRead(MotorDer.getPortB()) == 0) {
+    MotorDer.pulsePosPlus();
   } else {
-    Encoder_1.pulsePosMinus();
+    MotorDer.pulsePosMinus();
   }
 }
 
-void isr_process_encoder2(void) {
-  if (digitalRead(Encoder_2.getPortB()) == 0) {
-    Encoder_2.pulsePosMinus();
+void isr_process_encoderIzq(void) {
+  if (digitalRead(MotorIzq.getPortB()) == 0) {
+    MotorIzq.pulsePosMinus();
   } else {
-    Encoder_2.pulsePosPlus();
+    MotorIzq.pulsePosPlus();
   }
 }
 
@@ -57,11 +57,11 @@ void isr_process_encoder2(void) {
 // =========================================================
 
 void pararMotores() {
-  Encoder_1.runSpeed(0);
-  Encoder_2.runSpeed(0);
+  MotorDer.runSpeed(0);
+  MotorIzq.runSpeed(0);
   //forzar parada
-  Encoder_1.setMotorPwm(0);
-  Encoder_2.setMotorPwm(0);
+  MotorDer.setMotorPwm(0);
+  MotorIzq.setMotorPwm(0);
 }
 
 // =========================================================
@@ -100,13 +100,15 @@ void procesarComando(char *mensaje) {
   float rpm_izq = (v_izq_ms / (2.0 * PI * R)) * 60.0;
   float rpm_der = (v_der_ms / (2.0 * PI * R)) * 60.0;
 
+  /*
   Serial.print(rpm_izq);
   Serial.print(",");
   Serial.print(rpm_der);
+  */
 
   // Según montaje físico puede haber que invertir signos.
-  Encoder_1.runSpeed(rpm_izq);
-  Encoder_2.runSpeed(-rpm_der);
+  MotorDer.runSpeed(rpm_izq);
+  MotorIzq.runSpeed(-rpm_der);
 
   ultimoComando = millis();
 }
@@ -163,16 +165,16 @@ void setup() {
   // IMPORTANTE:
   // Estos valores son de ejemplo. Hay que ajustarlos a tus motores reales.
   //
-  Encoder_1.setPulse(9);
-  Encoder_1.setRatio(39.267);
-  Encoder_1.setSpeedPid(0.18, 0, 0);
+  MotorDer.setPulse(9);
+  MotorDer.setRatio(39.267);
+  MotorDer.setSpeedPid(0.18, 0, 0);
   //
-  Encoder_2.setPulse(9);
-  Encoder_2.setRatio(39.267);
-  Encoder_2.setSpeedPid(0.18, 0, 0);
+  MotorIzq.setPulse(9);
+  MotorIzq.setRatio(39.267);
+  MotorIzq.setSpeedPid(0.18, 0, 0);
 
-  attachInterrupt(Encoder_1.getIntNum(), isr_process_encoder1, RISING);
-  attachInterrupt(Encoder_2.getIntNum(), isr_process_encoder2, RISING);
+  attachInterrupt(MotorDer.getIntNum(), isr_process_encoderDer, RISING);
+  attachInterrupt(MotorIzq.getIntNum(), isr_process_encoderIzq, RISING);
 
   gyro_0.begin();
 
@@ -194,8 +196,8 @@ void loop() {
   }
 
   // 3. Actualizar control de motores y gyro
-  Encoder_1.loop();
-  Encoder_2.loop();
+  MotorDer.loop();
+  MotorIzq.loop();
   gyro_0.update();
 
   // 4. Enviar sensores cada 100 ms
@@ -204,8 +206,8 @@ void loop() {
   if (tiempoActual - tiempoAnteriorEnvio >= intervaloEnvio) {
     tiempoAnteriorEnvio = tiempoActual;
 
-    float grados_izq = Encoder_1.getCurPos();
-    float grados_der = Encoder_2.getCurPos();
+    float grados_der = MotorDer.getCurPos();
+    float grados_izq = MotorIzq.getCurPos();
     float angulo_z = gyro_0.getAngleZ();
     
     Serial.print(grados_izq);
