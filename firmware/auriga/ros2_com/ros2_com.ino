@@ -59,6 +59,9 @@ void isr_process_encoder2(void) {
 void pararMotores() {
   Encoder_1.runSpeed(0);
   Encoder_2.runSpeed(0);
+  //por si lo anterior no es suficiente
+  Encoder_1.setMotorPwm(0);
+  Encoder_2.setMotorPwm(0)
 }
 
 // =========================================================
