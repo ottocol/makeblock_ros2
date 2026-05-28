@@ -5,8 +5,8 @@
 // 1. CONFIGURACIÓN DEL HARDWARE
 // =========================================================
 
-MeEncoderOnBoard Encoder_1(PORT1);
-MeEncoderOnBoard Encoder_2(PORT2);
+MeEncoderOnBoard Encoder_1(SLOT1);
+MeEncoderOnBoard Encoder_2(SLOT2);
 
 MeGyro gyro_0(0, 0x69);
 
